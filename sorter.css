@@ -1,0 +1,27 @@
+:root { color-scheme: light dark; --bg: light-dark(#fff, #1b1d21); --soft: light-dark(#f1f4f3, #272a2f); --line: light-dark(#cdd5d2, #454a52); --text: light-dark(#1d2523, #e8eaed); --dim: light-dark(#586561, #a5adb8); --main: #0b6b57; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { font: 15px/1.5 system-ui, sans-serif; max-width: 940px; margin: 0 auto; padding: 28px 20px 60px; background: var(--bg); color: var(--text); }
+h1 { font-size: 26px; margin: 0 0 14px; }
+h2 { font-size: 17px; margin: 0; }
+h3 { font-size: 14px; margin: 12px 0 4px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; }
+button, input, textarea, select { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; }
+button { cursor: pointer; }
+button:hover { background: var(--soft); }
+button:disabled { opacity: .5; cursor: default; }
+button.main, nav button[aria-pressed=true] { background: var(--main); border-color: var(--main); color: #fff; }
+:focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+#status { background: var(--soft); border-radius: 6px; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+nav { margin-bottom: 18px; }
+details { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: 600; }
+.tab { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 12px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); }
+.tab span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab small { color: var(--dim); }
+.tab select { width: 100%; padding: 4px 6px; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.card label { font-size: 13px; color: var(--dim); }
+.card input, .card textarea { display: block; width: 100%; margin-top: 3px; color: var(--text); }
+.card .bar { grid-column: 1 / -1; }
+@media (max-width: 600px) { .card, .tab { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sort Your Sites</title><link rel="stylesheet" href="sorter.css"></head>
+<body>
+<header>
+  <h1>Sort Your Sites</h1>
+  <div class="bar">
+    <button id="sort" class="main">Back up and sort</button>
+    <button id="undo">Undo sort</button>
+    <button id="backup">Backup only</button>
+    <button id="refresh">Refresh</button>
+  </div>
+  <p id="status" role="status">Loading…</p>
+  <nav class="bar">
+    <button data-view="preview" aria-pressed="true">Preview</button>
+    <button data-view="customize" aria-pressed="false">Customize</button>
+    <button data-view="duplicates" aria-pressed="false">Duplicates</button>
+  </nav>
+</header>
+<main>
+  <section id="preview"></section>
+  <section id="customize" hidden>
+    <p>Each section is a tab group. Sections with the same window name share one window. Changes save by themselves.</p>
+    <div class="bar">
+      <button id="add">Add section</button><button id="export">Export</button><button id="import">Import</button><button id="reset">Reset to starter set</button>
+      <input id="file" type="file" accept=".json" hidden>
+    </div>
+    <div id="sections"></div>
+  </section>
+  <section id="duplicates" hidden></section>
+</main>
+<script src="defaults.js"></script><script src="core.js"></script><script src="sorter.js"></script>
+</body>
+</html>

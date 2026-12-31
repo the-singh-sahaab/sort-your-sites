@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Sort Your Sites",
+  "version": "1.0.0",
+  "description": "Sort hundreds of open tabs into windows and groups that you define. Runs entirely on your computer.",
+  "minimum_chrome_version": "116",
+  "permissions": ["tabs", "tabGroups", "storage", "downloads"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Sort Your Sites" },
+  "icons": { "128": "icons/icon128.png" }
+}
