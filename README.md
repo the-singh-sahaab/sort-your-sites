@@ -112,3 +112,7 @@ Plain JavaScript, with nothing to install or build.
 - `core.js`: the sorting rules
 - `sorter.js`: the page and the tab moving
 - `test/`: tests, run with `node --test`
+
+## License
+
+[MIT](LICENSE): you can use, change and share this freely, as long as you keep the license notice.
