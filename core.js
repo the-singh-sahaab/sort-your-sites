@@ -58,6 +58,29 @@ function buildPlan(tabs, sections, links = {}) {
   })).filter(w => w.groups.length);
 }
 
+// Finds a home for one ungrouped tab among the groups the user already has.
+// groups: [{ id, title, windowId, tabs }]. Returns { group, why }, or null to leave the tab where it is.
+function chooseGroup(tab, groups, sections, links = {}) {
+  const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  const named = name => {
+    const hits = name ? groups.filter(g => g.title && same(g.title, name)) : [];
+    return hits.find(g => g.windowId === tab.windowId) || hits[0];
+  };
+  const { section, why } = chooseSection(tab, sections, links);
+  if (section !== UNSORTED) {
+    const group = named(section.group) || named(section.window);
+    if (group) return { group, why };
+  }
+  const { host } = addressOf(tab);
+  if (host) {
+    const counts = groups.map(group => ({ group, n: group.tabs.filter(t => addressOf(t).host === host).length })).sort((a, b) => b.n - a.n);
+    // On a tie we cannot tell which group is right, so we do not guess.
+    if (counts[0]?.n && counts[0].n !== counts[1]?.n) return { group: counts[0].group, why: `${host} is already in this group` };
+  }
+  const byTitle = groups.find(g => g.title && wordMatches(g.title, tab.title || ''));
+  return byTitle ? { group: byTitle, why: `title contains the group name` } : null;
+}
+
 function findDuplicates(tabs) {
   const seen = new Map();
   for (const t of tabs) if (urlOf(t)) seen.set(urlOf(t), [...(seen.get(urlOf(t)) || []), t]);
@@ -75,4 +98,4 @@ function readSections(data) {
   });
 }
 
-if (typeof module !== 'undefined') module.exports = { siteMatches, wordMatches, chooseSection, buildPlan, findDuplicates, readSections };
+if (typeof module !== 'undefined') module.exports = { siteMatches, wordMatches, chooseSection, chooseGroup, buildPlan, findDuplicates, readSections };

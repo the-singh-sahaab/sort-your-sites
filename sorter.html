@@ -6,6 +6,7 @@
   <h1>Sort Your Sites</h1>
   <div class="bar">
     <button id="sort" class="main">Back up and sort</button>
+    <button id="tidy">Sort only ungrouped tabs</button>
     <button id="undo">Undo sort</button>
     <button id="backup">Backup only</button>
     <button id="refresh">Refresh</button>
@@ -13,12 +14,14 @@
   <p id="status" role="status">Loading…</p>
   <nav class="bar">
     <button data-view="preview" aria-pressed="true">Preview</button>
+    <button data-view="ungrouped" aria-pressed="false">Ungrouped tabs</button>
     <button data-view="customize" aria-pressed="false">Customize</button>
     <button data-view="duplicates" aria-pressed="false">Duplicates</button>
   </nav>
 </header>
 <main>
   <section id="preview"></section>
+  <section id="ungrouped" hidden></section>
   <section id="customize" hidden>
     <p>Each section is a tab group. Sections with the same window name share one window. Changes save by themselves.</p>
     <div class="bar">

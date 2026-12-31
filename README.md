@@ -46,16 +46,33 @@ The numbers match the picture above.
 | | Button | What it does |
 |---|---|---|
 | 1 | **Back up and sort** | Saves a list of your tabs to your Downloads folder, then moves the tabs into sorted windows. If the backup fails, nothing is moved. |
-| 2 | **Undo sort** | Puts the tabs back in their earlier windows. Works until you restart Chrome. |
-| 3 | **Backup only** | Saves the list without moving anything. |
-| 4 | **Refresh** | Reads your open tabs again. |
-| 5 | **Preview** | Shows where each tab will go. Use the menu beside a tab to choose a different place for it. |
-| 6 | **Customize** | Lets you change the sections. |
-| 7 | **Duplicates** | Lists pages that are open more than once. It does not close them. |
+| 2 | **Sort only ungrouped tabs** | Moves loose tabs into groups you already have. Everything else stays where it is. [More below](#already-have-tab-groups) |
+| 3 | **Undo sort** | Undoes the last sort, of either kind. Works until you restart Chrome. |
+| 4 | **Backup only** | Saves the list without moving anything. |
+| 5 | **Refresh** | Reads your open tabs again. |
+| 6 | **Preview** | Shows where each tab will go with "Back up and sort". Use the menu beside a tab to choose a different place for it. |
+| 7 | **Ungrouped tabs** | Shows where each loose tab will go with "Sort only ungrouped tabs". |
+| 8 | **Customize** | Lets you change the sections. |
+| 9 | **Duplicates** | Lists pages that are open more than once. It does not close them. |
 
 After sorting:
 
 ![The page after sorting](docs/done.png)
+
+## Already have tab groups?
+
+You don't have to start over. If you opened a few new tabs since your last sort, press **Sort only ungrouped tabs**. Only the loose tabs move. Your windows and groups stay as they are.
+
+![The Ungrouped tabs page](docs/ungrouped.png)
+
+For each loose tab, it looks for a group in this order:
+
+1. **A group named after the tab's section.** An arXiv tab belongs to Study › Papers, so it joins your "Papers" group, or your "Study" group if there is no "Papers".
+2. **A group that already has the same website.** If your "Food" group has a page from `cook.example`, the next `cook.example` tab joins it. If two groups are equally likely, it does not guess.
+3. **A group whose name is in the tab title.** "Berlin travel guide" joins your "Travel" group.
+4. **None of these?** The tab stays where it is.
+
+This only uses groups that are open. Pinned tabs are left alone. No backup file is saved, but **Undo sort** works.
 
 ## Make your own sections
 
@@ -76,7 +93,7 @@ To put several groups in one window, give their sections the same window name. T
 
 - Everything stays on your computer. The extension sends nothing anywhere.
 - Tabs are **moved**, not closed and reopened, so pages don't reload.
-- Your existing tab groups are replaced when you sort. **Undo sort** brings them back.
+- **Back up and sort** replaces your existing tab groups. **Undo sort** brings them back. To keep your groups, use **Sort only ungrouped tabs**.
 - Incognito windows are left alone.
 - The backup file lists every open link, so check it before you share it.
 

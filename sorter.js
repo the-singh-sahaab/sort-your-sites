@@ -103,9 +103,54 @@ async function sortTabs() {
   say(`Done. ${done} of ${s.tabs.length} tabs sorted into ${s.plan.length} windows.\nBackup: ${file}${problemText()}`);
 }
 
+// ---------- Sorting only ungrouped tabs into existing groups ----------
+function planUngrouped({ tabs, groups }) {
+  const existing = Object.entries(groups).map(([id, g]) => ({ id: Number(id), title: g.title || '', tabs: tabs.filter(t => t.groupId === Number(id)) }))
+    .filter(g => g.tabs.length).map(g => ({ ...g, windowId: g.tabs[0].windowId }));
+  const loose = tabs.filter(t => t.groupId === -1 && !t.pinned);
+  const moves = [], stay = [];
+  for (const tab of loose) {
+    const found = chooseGroup(tab, existing, settings.sections, settings.links);
+    if (found) moves.push({ tab, ...found }); else stay.push(tab);
+  }
+  return { existing, moves, stay };
+}
+
+async function sortUngrouped() {
+  const { existing, moves, stay } = planUngrouped(await snapshot());
+  if (!existing.length) return say('You have no open tab groups yet. Use "Back up and sort" to make some.');
+  if (!moves.length) return say('No ungrouped tab fits one of your groups. Nothing was moved.');
+  await chrome.storage.local.set({ undo: { loose: moves.map(({ tab }) => ({ id: tab.id, windowId: tab.windowId, index: tab.index, title: tab.title })) } });
+  let done = 0;
+  for (const { tab, group } of moves) {
+    if (await attempt(tab.title || 'Tab', () => chrome.tabs.group({ groupId: group.id, tabIds: [tab.id] })) !== null) done++;
+  }
+  say(`Done. ${count(done, 'tab')} moved into your groups. ${count(stay.length, 'ungrouped tab')} left in place.${problemText()}`);
+}
+
+async function undoUngrouped(loose) {
+  const open = new Set((await chrome.tabs.query({})).map(t => t.id));
+  const windows = new Map((await chrome.windows.getAll()).map(w => [w.id, w.id]));
+  const tabs = loose.filter(t => open.has(t.id)).sort((x, y) => x.index - y.index);
+  // First take every tab out of its group, to the end of its old window (reopened if it had closed).
+  // Only then put each one at its old position, left to right, so no tab pushes another out of place.
+  for (const t of tabs) {
+    await attempt(t.title, async () => {
+      await chrome.tabs.ungroup(t.id);
+      if (windows.has(t.windowId)) await chrome.tabs.move(t.id, { windowId: windows.get(t.windowId), index: -1 });
+      else windows.set(t.windowId, (await chrome.windows.create({ tabId: t.id, focused: false })).id);
+      return true;
+    });
+  }
+  for (const t of tabs) await attempt(t.title, () => chrome.tabs.move(t.id, { index: t.index }));
+  await chrome.storage.local.remove('undo');
+  say(`Those tabs are back where they were.${problemText()}`);
+}
+
 async function undoSort() {
   const { undo } = await chrome.storage.local.get('undo');
   if (!undo) return say('There is nothing to undo.');
+  if (undo.loose) return undoUngrouped(undo.loose);
   const open = new Set((await chrome.tabs.query({})).map(t => t.id)), windows = new Map();
   for (const t of undo.tabs) if (open.has(t.id)) windows.set(t.windowId, [...(windows.get(t.windowId) || []), t]);
   if (!windows.size) return say('Those tabs are no longer open. Use the backup file in your Downloads folder.');
@@ -147,6 +192,12 @@ async function renderPreview() {
     }
     return box;
   }));
+  const u = planUngrouped(s);
+  const row = (tab, note) => el('div', { className: 'tab' }, el('span', { textContent: tab.title || urlOf(tab), title: urlOf(tab) }), el('small', { textContent: note }));
+  $('ungrouped').replaceChildren(
+    el('p', { textContent: '"Sort only ungrouped tabs" moves these tabs into groups you already have. Everything else stays where it is.' }),
+    el('h2', { textContent: `Will move (${u.moves.length})` }), ...u.moves.map(m => row(m.tab, `→ ${m.group.title || 'Unnamed group'} (${m.why})`)),
+    el('h2', { textContent: `Will stay (${u.stay.length})` }), ...u.stay.map(t => row(t, 'no matching group')));
   const copies = findDuplicates(s.tabs);
   $('duplicates').replaceChildren(el('p', { textContent: copies.length ? 'These pages are open more than once. Nothing is closed for you.' : 'No page is open more than once.' }),
     el('ul', {}, ...copies.map(l => el('li', { textContent: `${l.length} × ${l[0].title || urlOf(l[0])}` }))));
@@ -187,9 +238,10 @@ function onClick(id, fn) {
 }
 
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const summary = s => say(`${count(s.tabs.length, "tab")} found in ${count(new Set(s.tabs.map(t => t.windowId)).size, "window")}. Nothing moves until you press "Back up and sort".`);
+const summary = s => say(`${count(s.tabs.length, "tab")} found in ${count(new Set(s.tabs.map(t => t.windowId)).size, "window")}. Nothing moves until you press a sort button.`);
 
 onClick('sort', sortTabs);
+onClick('tidy', sortUngrouped);
 onClick('undo', undoSort);
 onClick('backup', async () => say(`Backup saved: ${await backup(await snapshot())}`));
 onClick('refresh', async () => summary(await snapshot()));
